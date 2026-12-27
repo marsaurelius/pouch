@@ -17,6 +17,7 @@ pub const Error = error{ProtectionFailed};
 const impl = switch (builtin.target.os.tag) {
     .windows => @import("windows.zig"),
     .linux => @import("linux.zig"),
+    .macos => @import("macos.zig"),
     else => @compileError("hook/mem_protect: unsupported OS"),
 };
 

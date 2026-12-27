@@ -9,6 +9,7 @@ const std = @import("std");
 const impl = switch (builtin.target.os.tag) {
     .linux => @import("linux.zig"),
     .windows => @import("windows.zig"),
+    .macos => @import("macos.zig"),
     else => struct {},
 };
 
@@ -267,7 +268,7 @@ pub const Error = error{ OutOfMemory, Unsupported };
 /// return null.
 pub fn moduleBase(address: usize) ?usize {
     return switch (builtin.target.os.tag) {
-        .linux, .windows => impl.moduleBase(address),
+        .linux, .windows, .macos => impl.moduleBase(address),
         else => null,
     };
 }
@@ -276,7 +277,7 @@ pub fn moduleBase(address: usize) ?usize {
 /// resolved. A null `module` means the main executable.
 pub fn moduleFileName(gpa: std.mem.Allocator, module: ?*anyopaque) Error!?[]u8 {
     return switch (builtin.target.os.tag) {
-        .linux, .windows => impl.moduleFileName(gpa, module),
+        .linux, .windows, .macos => impl.moduleFileName(gpa, module),
         else => error.Unsupported,
     };
 }
@@ -284,7 +285,7 @@ pub fn moduleFileName(gpa: std.mem.Allocator, module: ?*anyopaque) Error!?[]u8 {
 /// Handle (base) of the main executable, or null if it can't be determined.
 pub fn exeHandle() ?*anyopaque {
     return switch (builtin.target.os.tag) {
-        .linux, .windows => impl.exeHandle(),
+        .linux, .windows, .macos => impl.exeHandle(),
         else => null,
     };
 }
@@ -295,7 +296,7 @@ pub fn exeHandle() ?*anyopaque {
 /// filename stem *begins with* `name` (e.g. `"steamclient"`, `"libtier0_s"`).
 pub fn getModuleHandle(name: []const u8) ?*anyopaque {
     return switch (builtin.target.os.tag) {
-        .linux, .windows => impl.getModuleHandle(name),
+        .linux, .windows, .macos => impl.getModuleHandle(name),
         else => null,
     };
 }
@@ -321,7 +322,7 @@ pub fn baseHandle(handle: ?*anyopaque) ?*anyopaque {
 /// never a fresh map. Null for a null `module` or off Linux/Windows.
 pub fn getExport(module: ?*anyopaque, name: [*:0]const u8) ?*anyopaque {
     return switch (builtin.target.os.tag) {
-        .linux, .windows => impl.getExport(module orelse return null, name),
+        .linux, .windows, .macos => impl.getExport(module orelse return null, name),
         else => null,
     };
 }

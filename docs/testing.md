@@ -12,6 +12,8 @@ zig build test -Dtarget=x86_64-linux-gnu   # x64 Linux
 zig build test -Dtarget=x86-linux-gnu      # x86 Linux, on a host with 32-bit glibc
 zig build test -Dtarget=x86_64-windows     # x64 Windows
 zig build test -Dtarget=x86-windows        # x86 Windows
+zig build test -Dtarget=aarch64-macos      # Apple silicon macOS
+zig build test -Dtarget=x86_64-macos       # Intel macOS
 zig build test-all                         # the four CI targets, in one command
 ```
 

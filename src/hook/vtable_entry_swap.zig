@@ -36,7 +36,7 @@ pub const VTableEntrySwap = struct {
 
     /// The original (pre-swap) function as a typed pointer, e.g. to call through.
     pub fn original(self: VTableEntrySwap, Fn: type) Fn {
-        return @ptrCast(self.original_fn);
+        return @ptrCast(@alignCast(self.original_fn));
     }
 
     /// Restore the original vtable entry.
@@ -71,9 +71,9 @@ test "VTableEntrySwap redirects a vtable slot, exposes the original, and restore
     var swap = try VTableEntrySwap.init(class_ptr, 0, @ptrCast(&S.hook));
 
     // The slot now calls the hook; the original is still reachable.
-    try std.testing.expectEqual(@as(u32, 2), @as(Fn, @ptrCast(vtable[0]))());
+    try std.testing.expectEqual(@as(u32, 2), @as(Fn, @ptrCast(@alignCast(vtable[0])))());
     try std.testing.expectEqual(@as(u32, 1), swap.original(Fn)());
 
     swap.deinit();
-    try std.testing.expectEqual(@as(u32, 1), @as(Fn, @ptrCast(vtable[0]))());
+    try std.testing.expectEqual(@as(u32, 1), @as(Fn, @ptrCast(@alignCast(vtable[0])))());
 }

@@ -4,7 +4,7 @@
 
 ## 📦 Using pouch from a project
 
-Pouch gives a library that runs inside another process what it needs to observe and change that process: inline detours and vtable entry swaps on x86 and x64, dynamic-library introspection and load events, signature scanning, function-start lookup from unwind data, logging, and ZON configuration files. It supports Windows and Linux, in 32-bit and 64-bit builds.
+Pouch gives a library that runs inside another process what it needs to observe and change that process: inline detours (x86 and x64) and vtable entry swaps, dynamic-library introspection and load events, signature scanning, function-start lookup from unwind data, logging, and ZON configuration files. It supports Windows and Linux in 32-bit and 64-bit builds, and macOS on Apple silicon (arm64) and Intel (x86_64). macOS has no inline detour: a signed image is not patched there, so consumers intercept through vtable entry swaps only.
 
 Add pouch as a dependency pinned to a commit:
 
@@ -24,6 +24,8 @@ mod.addImport("pouch", pouch.module("pouch"));
 In code, `@import("pouch")` gives the namespaces that [src/root.zig](../src/root.zig) re-exports, such as `hook`, `lib`, `lib_events`, `logger`, and `config`.
 
 On Linux, build a library that loads into a game for the glibc ABI (`-linux-gnu`). A library linked against another C library records a dependency that a glibc process cannot resolve.
+
+On macOS, build for `aarch64-macos` and `x86_64-macos`; `lipo` joins them into one universal library. A game that runs under Rosetta loads the x86_64 slice. macOS maps only a signed library, so sign the result ad hoc (`codesign --force --sign -`).
 
 ## ✔️ Requirements
 
@@ -55,3 +57,5 @@ Pouch builds on the Zig standard library and has exactly **one C dependency: Zyd
 **Hooking.** A detour copies the first instructions of the target function into a trampoline and fixes the ones that depend on their address. The module header of [src/hook/detour.zig](../src/hook/detour.zig) lists the cases it handles and the one it does not.
 
 **Library-load events on Linux.** Pouch watches library loads through detours on `dlopen` and `dlmopen`, because Linux has no load notification. A callback can call `dlopen` itself, so every dispatch path guards against re-entry.
+
+**Library-load events on macOS.** dyld has a real notification: `_dyld_register_func_for_add_image` calls back for every image already mapped and for every later load. One process-wide registration fans out to the active listeners, with the same re-entry guard as the Linux path.

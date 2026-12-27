@@ -52,7 +52,9 @@ pub fn build(b: *std.Build) void {
     const disasm_tests = b.addTest(.{ .root_module = disasm });
     const test_step = b.step("test", "Run tests (the selected -Dtarget)");
     test_step.dependOn(addTestRun(b, mod_tests, target));
-    test_step.dependOn(addTestRun(b, disasm_tests, target));
+    // The decoder is x86-only (its source @compileErrors elsewhere), so it has no tests on arm.
+    if (target.result.cpu.arch == .x86_64 or target.result.cpu.arch == .x86)
+        test_step.dependOn(addTestRun(b, disasm_tests, target));
 
     // `zig build test-all` runs the unit tests for all four targets in one command,
     // by re-invoking the single-target `test` step once per target with `--summary

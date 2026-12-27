@@ -48,8 +48,8 @@ jobs:
           # returns true. `-fwine` makes Zig execute the PE through Wine.
           - { name: 🍷 Windows x64 (Wine), os: ubuntu-26.04, target: x86_64-windows, wine: true }
           # macOS runs on an Apple silicon runner; the Intel suite runs there under Rosetta.
-          - { name: 🍎 macOS arm64, os: macos-15, target: aarch64-macos }
-          - { name: 🍎 macOS x64,   os: macos-15, target: x86_64-macos, rosetta: true }
+          - { name: 🍎 macOS arm64, os: macos-latest, target: aarch64-macos }
+          - { name: 🍎 macOS x64,   os: macos-latest, target: x86_64-macos, rosetta: true }
 
     steps:
       - name: 📥 Checkout

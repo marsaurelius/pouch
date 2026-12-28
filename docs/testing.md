@@ -12,6 +12,8 @@ zig build test -Dtarget=x86_64-linux-gnu   # x64 Linux
 zig build test -Dtarget=x86-linux-gnu      # x86 Linux, on a host with 32-bit glibc
 zig build test -Dtarget=x86_64-windows     # x64 Windows
 zig build test -Dtarget=x86-windows        # x86 Windows
+zig build test -Dtarget=aarch64-macos      # Apple silicon macOS
+zig build test -Dtarget=x86_64-macos       # Intel macOS
 zig build test-all                         # the four CI targets, in one command
 ```
 
@@ -31,6 +33,7 @@ The Linux tests use glibc, the C library of desktop distributions and of the gam
 
 - a `fmt` job: `zig fmt --check` and `zig build lint`
 - a four-target test matrix, one job per target: `x86_64-linux-gnu`, `x86-linux-gnu`, `x86_64-windows`, `x86-windows`, each on a native host. The x86 Linux job installs `libc6:i386` first.
+- the two macOS targets on an Apple silicon runner: `aarch64-macos` natively and `x86_64-macos` under Rosetta (`-frosetta`).
 - the `x86_64-windows` tests under Wine on Linux, because the native jobs never reach the code paths for Wine
 
 ## ⚠️ 32-bit code paths

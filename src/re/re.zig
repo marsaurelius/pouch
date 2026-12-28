@@ -21,6 +21,7 @@ pub const Error = error{Unsupported};
 const impl = switch (builtin.target.os.tag) {
     .linux => @import("linux.zig"),
     .windows => @import("windows.zig"),
+    .macos => @import("macos.zig"),
     else => @compileError("re: unsupported OS"),
 };
 

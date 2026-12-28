@@ -24,20 +24,19 @@ const State = struct {
     listeners: [max_listeners]*Listener = undefined,
     count: usize = 0,
     callback_installed: bool = false,
+    /// Reentrancy guard: dispatching a callback may itself load an image.
+    dispatching: bool = false,
 };
 // zlinter-disable-next-line no_global_vars - dyld's add-image callback cannot carry a context
 var state: State = .{};
 
-/// Reentrancy guard: dispatching a callback may itself load an image.
-var dispatching = false;
-
 fn onAddImage(header: ?*const anyopaque, slide: isize) callconv(.c) void {
     _ = slide;
-    if (dispatching) return;
+    if (state.dispatching) return;
     const h = header orelse return;
     const path = pathOf(h) orelse return;
-    dispatching = true;
-    defer dispatching = false;
+    state.dispatching = true;
+    defer state.dispatching = false;
     for (state.listeners[0..state.count]) |listener| listener.dispatch(@constCast(h), path);
 }
 
@@ -64,9 +63,9 @@ pub fn register(listener: *Listener) Error!void {
         return;
     }
     // The callback is already installed, so only a manual pass reaches already-mapped images.
-    if (dispatching) return;
-    dispatching = true;
-    defer dispatching = false;
+    if (state.dispatching) return;
+    state.dispatching = true;
+    defer state.dispatching = false;
     var i: u32 = 0;
     const n = _dyld_image_count();
     while (i < n) : (i += 1) {

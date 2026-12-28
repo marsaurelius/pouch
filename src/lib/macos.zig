@@ -66,7 +66,7 @@ pub fn moduleFileName(gpa: std.mem.Allocator, module: ?*anyopaque) Error!?[]u8 {
     const buf = try gpa.alloc(u8, size + 1);
     errdefer gpa.free(buf);
     if (_NSGetExecutablePath(buf.ptr, &size) != 0) return null;
-    const len = std.mem.indexOfScalar(u8, buf, 0) orelse buf.len;
+    const len = std.mem.findScalar(u8, buf, 0) orelse buf.len;
     return try gpa.realloc(buf, len);
 }
 
@@ -89,8 +89,8 @@ pub fn getModuleHandle(name: []const u8) ?*anyopaque {
 
 /// Filename stem of a dylib path: `libsteam_api.dylib` -> `libsteam_api`.
 pub fn stemOf(path: []const u8) []const u8 {
-    const base = if (std.mem.lastIndexOfScalar(u8, path, '/')) |s| path[s + 1 ..] else path;
-    const dot = std.mem.lastIndexOfScalar(u8, base, '.') orelse return base;
+    const base = if (std.mem.findScalarLast(u8, path, '/')) |s| path[s + 1 ..] else path;
+    const dot = std.mem.findScalarLast(u8, base, '.') orelse return base;
     return if (dot == 0) base else base[0..dot];
 }
 
@@ -114,7 +114,7 @@ test "moduleFileName resolves the running executable and a covered address" {
     const gpa = std.testing.allocator;
     const exe = (try moduleFileName(gpa, null)).?;
     defer gpa.free(exe);
-    try std.testing.expect(std.fs.path.isAbsolute(exe));
+    try std.testing.expect(std.Io.Dir.path.isAbsolute(exe));
 
     const here = (try moduleFileName(gpa, @ptrCast(@constCast(&stemOf)))).?;
     defer gpa.free(here);

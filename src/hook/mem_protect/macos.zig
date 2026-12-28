@@ -34,6 +34,7 @@ const RegionBasicInfo = extern struct {
 };
 const region_info_count: c_uint = @sizeOf(RegionBasicInfo) / @sizeOf(c_int);
 
+// zlinter-disable-next-line no_global_vars - libSystem exports the task port as a global
 extern "c" var mach_task_self_: mach_port_t;
 extern "c" fn mach_vm_region(task: mach_port_t, address: *u64, size: *u64, flavor: c_int, info: *RegionBasicInfo, count: *c_uint, object_name: *mach_port_t) kern_return_t;
 extern "c" fn mach_vm_protect(task: mach_port_t, address: u64, size: u64, set_maximum: c_int, new_protection: vm_prot_t) kern_return_t;
@@ -77,8 +78,9 @@ pub fn makeWritable(addr: usize, len: usize) Error!Saved {
     }
     const original = first orelse return error.ProtectionFailed;
 
-    if (mach_vm_protect(mach_task_self_, start, end - start, 0, original | VM_PROT_READ | VM_PROT_WRITE | VM_PROT_COPY) != 0)
+    if (mach_vm_protect(mach_task_self_, start, end - start, 0, original | VM_PROT_READ | VM_PROT_WRITE | VM_PROT_COPY) != 0) {
         return error.ProtectionFailed;
+    }
     return .{ .start = start, .len = end - start, .prot = original };
 }
 
